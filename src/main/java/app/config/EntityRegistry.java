@@ -17,6 +17,7 @@ final class EntityRegistry {
         configuration.addAnnotatedClass(Message.class);
         configuration.addAnnotatedClass(Role.class);
         configuration.addAnnotatedClass(WorkLog.class);
+        configuration.addAnnotatedClass(CalendarSubscription.class);
         configuration.addAnnotatedClass(CleaningAppointment.class);
         configuration.addAnnotatedClass(CleaningProject.class);
         configuration.addAnnotatedClass(CleaningAssignmentTask.class);

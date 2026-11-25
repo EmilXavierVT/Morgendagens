@@ -103,9 +103,9 @@ public class SecurityController implements ISecurityController{
 
     private String createToken(UserDTO user) {
         try {
-            String ISSUER = getConfigValue("ISSUER");
-            String TOKEN_EXPIRE_TIME = getConfigValue("TOKEN_EXPIRE_TIME");
-            String SECRET_KEY = getConfigValue("SECRET_KEY");
+            String ISSUER = Utils.getApplicationProperty("ISSUER");
+            String TOKEN_EXPIRE_TIME = Utils.getApplicationProperty("TOKEN_EXPIRE_TIME");
+            String SECRET_KEY = Utils.getApplicationProperty("SECRET_KEY");
             return tokenSecurity.createToken(user, ISSUER, TOKEN_EXPIRE_TIME, SECRET_KEY);
         } catch (Exception e) {
 //            logger.error("Could not create token", e);
@@ -192,7 +192,7 @@ public class SecurityController implements ISecurityController{
         return verifiedTokenUser;
     }
     private UserDTO verifyToken(String token) {
-        String SECRET = getConfigValue("SECRET_KEY");
+        String SECRET = Utils.getApplicationProperty("SECRET_KEY");
 
         try {
             if (tokenSecurity.tokenIsValid(token, SECRET) && tokenSecurity.tokenNotExpired(token)) {
@@ -210,19 +210,6 @@ public class SecurityController implements ISecurityController{
 
     private boolean isDeployed() {
         return System.getenv("DEPLOYED") != null || System.getenv("CONNECTION_STR") != null;
-    }
-
-    private String getConfigValue(String key) {
-        String propertyValue = System.getProperty(key);
-        if (propertyValue != null && !propertyValue.isBlank()) {
-            return propertyValue.trim();
-        }
-
-        String envValue = System.getenv(key);
-        if (envValue != null && !envValue.isBlank()) {
-            return envValue.trim();
-        }
-        return Utils.getPropertyValue(key, "config.properties");
     }
 
     private String requireEnv(String key) {

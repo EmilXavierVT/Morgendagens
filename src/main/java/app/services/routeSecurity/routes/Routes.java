@@ -38,6 +38,7 @@ public class Routes {
         RequestRoutes requestRoutes = new RequestRoutes(emf);
         MessageRoutes messageRoutes = new MessageRoutes(emf);
         WorkLogRoutes workLogRoutes = new WorkLogRoutes(emf);
+        CalendarRoutes calendarRoutes = new CalendarRoutes(emf);
         CleaningAppointmentRoutes cleaningAppointmentRoutes = new CleaningAppointmentRoutes(emf);
         CleaningInvoiceRoutes cleaningInvoiceRoutes = new CleaningInvoiceRoutes(emf);
         SubscriptionDealRoutes subscriptionDealRoutes = new SubscriptionDealRoutes(emf);
@@ -119,6 +120,15 @@ public class Routes {
                 put("/{id}", workLogRoutes::update, Role.ADMIN, Role.EMPLOYEE);
                 delete("/{id}", workLogRoutes::delete, Role.ADMIN);
             });
+
+            path("/calendar-subscriptions", () -> {
+                post("/{feed}", calendarRoutes::getOrCreateSubscription,
+                        Role.ADMIN, Role.CLEANING_MANAGER, Role.CLEANING_STAFF, Role.EMPLOYEE);
+                delete("/{feed}", calendarRoutes::revokeSubscription,
+                        Role.ADMIN, Role.CLEANING_MANAGER, Role.CLEANING_STAFF, Role.EMPLOYEE);
+            });
+            get("/calendar-feeds/{token}/calendar.ics", calendarRoutes::getCalendar, Role.ANYONE);
+            head("/calendar-feeds/{token}/calendar.ics", calendarRoutes::getCalendar, Role.ANYONE);
 
             path("/cleaning-appointment", () -> {
                 get("/all", cleaningAppointmentRoutes::getAll, Role.ADMIN, Role.CLEANING_STAFF, Role.CLEANING_MANAGER, Role.CLEANING_CLIENT);

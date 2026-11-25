@@ -8,6 +8,14 @@ import java.util.Properties;
 
 public class Utils {
 
+    public static String getApplicationProperty(String key) {
+        String value = System.getProperty(key);
+        if (value == null || value.isBlank()) value = System.getenv(key);
+        return value == null || value.isBlank()
+                ? getPropertyValue(key, "config.properties")
+                : value.trim();
+    }
+
     public static String getPropertyValueOrDefault(String propName, String resourceName, String defaultValue) {
         try (InputStream is = Utils.class.getClassLoader().getResourceAsStream(resourceName)) {
             if (is == null) {

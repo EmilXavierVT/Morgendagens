@@ -148,7 +148,12 @@ public class ApplicationConfig {
         config.http.defaultContentType = "application/json";
         config.router.contextPath = "/api";
 
-        config.bundledPlugins.enableDevLogging();
+        // Calendar requests carry a subscription credential in the URL.
+        config.requestLogger.http((ctx, ms) -> {
+            var endpoint = ctx.endpoints().matchedHttpEndpoint();
+            logger.debug("{} {} {} ({} ms)", ctx.method(), endpoint == null ? "[unmatched]" : endpoint.path,
+                    ctx.statusCode(), ms);
+        });
 //        config.bundledPlugins.enableRouteOverview("/routes", Role.ANYONE);
 
 //        config.staticFiles.add(files -> {
