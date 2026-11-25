@@ -22,10 +22,10 @@ final class ICalendarWriter {
         line("X-WR-CALNAME:" + escape(name));
     }
 
-    void timedEvent(String id, String title, Instant start, Instant end, String location, boolean busy) {
+    void timedEvent(String id, String title, Instant start, Instant end, String location, String description, boolean busy) {
         if (start == null) return;
 
-        beginEvent(id, title, location, busy);
+        beginEvent(id, title, location, description, busy);
         line("DTSTART:" + UTC.format(start));
         if (end != null && end.truncatedTo(ChronoUnit.SECONDS).isAfter(start.truncatedTo(ChronoUnit.SECONDS))) {
             line("DTEND:" + UTC.format(end));
@@ -33,11 +33,14 @@ final class ICalendarWriter {
         line("END:VEVENT");
     }
 
-    void allDayEvent(String id, String title, LocalDate day, String location) {
+    void allDayEvent(String id, String title, LocalDate day, LocalDate end, String location, String description) {
         if (day == null) return;
 
-        beginEvent(id, title, location, true);
+        beginEvent(id, title, location, description, true);
         line("DTSTART;VALUE=DATE:" + day.format(DateTimeFormatter.BASIC_ISO_DATE));
+        if (end != null && end.isAfter(day)) {
+            line("DTEND;VALUE=DATE:" + end.format(DateTimeFormatter.BASIC_ISO_DATE));
+        }
         line("END:VEVENT");
     }
 
@@ -46,13 +49,14 @@ final class ICalendarWriter {
         return output.toString();
     }
 
-    private void beginEvent(String id, String title, String location, boolean busy) {
+    private void beginEvent(String id, String title, String location, String description, boolean busy) {
         line("BEGIN:VEVENT");
         line("UID:" + id + "@morgendagensmaaltid.dk");
         line("DTSTAMP:" + stamp);
         line("SUMMARY:" + escape(title));
         line("CLASS:PRIVATE");
         if (location != null && !location.isBlank()) line("LOCATION:" + escape(location));
+        if (description != null && !description.isBlank()) line("DESCRIPTION:" + escape(description));
         if (!busy) line("TRANSP:TRANSPARENT");
     }
 

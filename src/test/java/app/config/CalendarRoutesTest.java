@@ -7,6 +7,7 @@ import app.entities.Tenant;
 import app.entities.User;
 import app.entities.WorkLog;
 import app.entities.YouthIslandBooking;
+import app.entities.YouthIslandBookingItem;
 import app.services.routeSecurity.routes.Routes;
 import io.javalin.Javalin;
 import io.restassured.http.ContentType;
@@ -23,6 +24,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
@@ -51,6 +53,7 @@ class CalendarRoutesTest {
     private static WorkLog ownShift;
     private static WorkLog otherShift;
     private static YouthIslandBooking booking;
+    private static YouthIslandBooking xFactor;
     private static String adminToken;
     private static String workerToken;
     private static String managerToken;
@@ -125,6 +128,81 @@ class CalendarRoutesTest {
     }
 
     @Test
+    void cateringAndAdminEventsShowAllMealsGroupedByDate() {
+        String expected = """
+                X-faktor, 24.11
+                08:00 2026 Formålsrettet morgenmad
+                  28 personer
+                12:00 2026 Formålsrettet Frokost
+                  73 personer
+                18:00 2026 Formålsrettet aftensmad
+                  Byg selv burger
+                  43 personer
+
+                25.11
+                08:00 2026 Formålsrettet morgenmad
+                  28 personer
+                12:00 2026 Formålsrettet Frokost
+                  73 personer
+                18:00 2026 Formålsrettet aftensmad
+                  Øens fagsulia
+                  43 personer
+
+                26.11
+                08:00 2026 Formålsrettet morgenmad
+                  28 personer
+                12:00 2026 Formålsrettet Frokost
+                  73 personer
+                18:00 2026 Formålsrettet aftensmad
+                  Den madmodige
+                  43 personer
+
+                27.11
+                08:30 2026 Formålsrettet morgenmad
+                  28 personer
+                12:00 2026 Formålsrettet Frokost
+                  73 personer
+                """.stripTrailing();
+        String cateringLink = link(adminToken, "catering");
+        for (String feedLink : List.of(cateringLink, link(adminToken, "admin"))) {
+            String event = bookingEvent(calendar(feedLink), xFactor.getId());
+            assertTrue(event.contains("SUMMARY:X-faktor\r\n"));
+            assertTrue(event.contains("DTSTART:20261124T070000Z\r\n"));
+            assertTrue(event.contains("DTEND:20261127T120000Z\r\n"));
+            assertTrue(event.contains("DESCRIPTION:" + expected.replace(",", "\\,").replace("\n", "\\n") + "\r\n"));
+        }
+
+        Long servingId = xFactor.getItems().get(0).getId();
+        try {
+            emf.runInTransaction(em -> em.find(YouthIslandBookingItem.class, servingId).setGuestCount(99));
+            assertTrue(bookingEvent(calendar(cateringLink), xFactor.getId()).contains("99 personer"));
+        } finally {
+            emf.runInTransaction(em -> em.find(YouthIslandBookingItem.class, servingId).setGuestCount(73));
+        }
+    }
+
+    @Test
+    void legacyBookingUsesStoredServingTimeAndSpansEveryServingDay() {
+        YouthIslandBooking legacy = emf.callInTransaction(em -> {
+            YouthIslandBooking value = YouthIslandBooking.builder().customerName("Lejr")
+                    .orderedBy(em.find(User.class, booking.getOrderedBy().getId()))
+                    .eventDate(START.toLocalDate()).orderDate(START.toLocalDate())
+                    .spectraReservationNumber("CAL-LEGACY").build();
+            YouthIslandBookingItem breakfast = YouthIslandBookingItem.builder().servingTime(LocalTime.of(8, 0))
+                    .productName("Morgenmad").menu("Morgenmad").guestCount(28).build();
+            value.setItems(List.of(
+                    serving("2026-07-19T12:00", "Frokost", null, 28), breakfast));
+            em.persist(value);
+            return value;
+        });
+        String event = bookingEvent(calendar(link(adminToken, "catering")), legacy.getId());
+        assertTrue(event.contains("DTSTART;VALUE=DATE:20260718\r\n"));
+        assertTrue(event.contains("DTEND;VALUE=DATE:20260720\r\n"));
+        assertTrue(event.contains("DESCRIPTION:Lejr\\, 18.07\\n08:00 Morgenmad\\n  28 personer"
+                + "\\n\\n19.07\\n12:00 Frokost\\n  28 personer\r\n"));
+    }
+
+    @Test
     void linksRequireAccessAndCanBeRevokedWithoutAffectingOtherFeeds() {
         request().post("/calendar-subscriptions/admin").then().statusCode(401);
         request().auth().oauth2(workerToken).post("/calendar-subscriptions/admin").then().statusCode(403);
@@ -178,6 +256,37 @@ class CalendarRoutesTest {
                 .eventDate(START.toLocalDate()).orderDate(START.toLocalDate()).spectraReservationNumber("CAL-1").build();
         List.of(pending, accepted, dismissed, cleaningRequest, assigned, unassigned, cancelled, ownShift, otherShift, booking)
                 .forEach(em::persist);
+
+        xFactor = YouthIslandBooking.builder().orderedBy(admin).customerName("X-faktor")
+                .eventDate(LocalDateTime.parse("2026-11-24T08:00").toLocalDate()).orderDate(START.toLocalDate())
+                .startDateTime(LocalDateTime.parse("2026-11-24T08:00"))
+                .endDateTime(LocalDateTime.parse("2026-11-27T13:00"))
+                .spectraReservationNumber("CAL-X-FAKTOR").build();
+        xFactor.setItems(List.of(
+                serving("2026-11-27T12:00", "2026 Formålsrettet Frokost", null, 73),
+                serving("2026-11-25T18:00", "2026 Formålsrettet aftensmad", "Øens fagsulia", 43),
+                serving("2026-11-26T08:00", "2026 Formålsrettet morgenmad", null, 28),
+                serving("2026-11-24T08:00", "2026 Formålsrettet morgenmad", null, 28),
+                serving("2026-11-24T12:00", "2026 Formålsrettet Frokost", null, 73),
+                serving("2026-11-26T12:00", "2026 Formålsrettet Frokost", null, 73),
+                serving("2026-11-27T08:30", "2026 Formålsrettet morgenmad", null, 28),
+                serving("2026-11-24T18:00", "2026 Formålsrettet aftensmad", "Byg selv burger", 43),
+                serving("2026-11-25T08:00", "2026 Formålsrettet morgenmad", null, 28),
+                serving("2026-11-25T12:00", "2026 Formålsrettet Frokost", null, 73),
+                serving("2026-11-26T18:00", "2026 Formålsrettet aftensmad", "Den madmodige", 43)));
+        em.persist(xFactor);
+    }
+
+    private static YouthIslandBookingItem serving(String dateTime, String name, String menu, int guests) {
+        LocalDateTime time = LocalDateTime.parse(dateTime);
+        return YouthIslandBookingItem.builder().servingDateTime(time).servingTime(time.toLocalTime())
+                .productName(name).menu(menu).guestCount(guests).build();
+    }
+
+    private static String bookingEvent(String calendar, Long id) {
+        return java.util.Arrays.stream(calendar.replace("\r\n ", "").split("BEGIN:VEVENT\r\n"))
+                .filter(event -> event.contains("UID:youth-island-" + id + "@morgendagensmaaltid.dk\r\n"))
+                .findFirst().orElseThrow();
     }
 
     private static User user(EntityManager em, Tenant tenant, String name, String... roles) {
