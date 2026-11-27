@@ -41,6 +41,11 @@ public class CleaningAppointment implements IEntity {
     @Builder.Default
     private List<CleaningAssignmentTask> tasks = new ArrayList<>();
 
+    @OneToMany(mappedBy = "appointment", cascade = CascadeType.ALL, orphanRemoval = true)
+    @ToString.Exclude
+    @Builder.Default
+    private List<CleaningVisitChecklist> visitChecklists = new ArrayList<>();
+
     private LocalDateTime appointmentTime;
 
     private LocalDateTime cancellationTime;

@@ -41,6 +41,7 @@ public class Routes {
         CalendarRoutes calendarRoutes = new CalendarRoutes(emf);
         CleaningAppointmentRoutes cleaningAppointmentRoutes = new CleaningAppointmentRoutes(emf);
         CleaningInvoiceRoutes cleaningInvoiceRoutes = new CleaningInvoiceRoutes(emf);
+        CleaningListRoutes cleaningListRoutes = new CleaningListRoutes(emf);
         SubscriptionDealRoutes subscriptionDealRoutes = new SubscriptionDealRoutes(emf);
         YouthIslandBookingRoutes youthIslandBookingRoutes = new YouthIslandBookingRoutes(emf);
         YouthIslandInvoiceRoutes youthIslandInvoiceRoutes = new YouthIslandInvoiceRoutes(emf);
@@ -137,6 +138,17 @@ public class Routes {
                 get("/{id}", cleaningAppointmentRoutes::getById, Role.ADMIN, Role.CLEANING_STAFF, Role.CLEANING_MANAGER, Role.CLEANING_CLIENT);
                 put("/{id}", cleaningAppointmentRoutes::update, Role.ADMIN, Role.CLEANING_STAFF, Role.CLEANING_MANAGER, Role.CLEANING_CLIENT);
                 delete("/{id}", cleaningAppointmentRoutes::delete, Role.ADMIN, Role.CLEANING_STAFF, Role.CLEANING_MANAGER, Role.CLEANING_CLIENT);
+            });
+
+            path("/cleaning-list", () -> {
+                get("/customers", cleaningListRoutes::customers, Role.ADMIN, Role.CLEANING_MANAGER, Role.CLEANING_STAFF, Role.CLEANING_CLIENT);
+                get("/templates", cleaningListRoutes::templates, Role.ADMIN, Role.CLEANING_MANAGER);
+                get("/{type}/{id}/visits", cleaningListRoutes::visits, Role.ADMIN, Role.CLEANING_MANAGER, Role.CLEANING_STAFF, Role.CLEANING_CLIENT);
+                get("/{type}/{id}/visits/{visitId}", cleaningListRoutes::checklist, Role.ADMIN, Role.CLEANING_MANAGER, Role.CLEANING_STAFF, Role.CLEANING_CLIENT);
+                post("/{type}/{id}/visits/{visitId}/start", cleaningListRoutes::start, Role.ADMIN, Role.CLEANING_MANAGER, Role.CLEANING_STAFF);
+                patch("/{type}/{id}/visits/{visitId}/tasks/{taskId}", cleaningListRoutes::complete, Role.ADMIN, Role.CLEANING_MANAGER, Role.CLEANING_STAFF);
+                get("/{type}/{id}", cleaningListRoutes::get, Role.ADMIN, Role.CLEANING_MANAGER, Role.CLEANING_STAFF, Role.CLEANING_CLIENT);
+                put("/{type}/{id}", cleaningListRoutes::save, Role.ADMIN, Role.CLEANING_MANAGER);
             });
 
             path("/cleaning-invoice", () -> {

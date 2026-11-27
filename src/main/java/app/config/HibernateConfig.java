@@ -2,6 +2,7 @@ package app.config;
 
 import app.utils.Utils;
 import app.services.economic.EconomicMirrorSyncService;
+import app.services.cleaning.CleaningListDocumentImport;
 import jakarta.persistence.EntityManagerFactory;
 
 import java.util.Properties;
@@ -20,6 +21,7 @@ public final class HibernateConfig {
                     LegacyProductCatalogMigration.migrate(emf);
                     CleaningSchemaMigration.migrate(emf);
                     new EconomicMirrorSyncService(emf).syncAllSafely();
+                    CleaningListDocumentImport.importMatchingLists(emf);
                 }
             }
         }

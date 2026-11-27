@@ -20,6 +20,9 @@ final class EntityRegistry {
         configuration.addAnnotatedClass(CalendarSubscription.class);
         configuration.addAnnotatedClass(CleaningAppointment.class);
         configuration.addAnnotatedClass(CleaningProject.class);
+        configuration.addAnnotatedClass(CleaningList.class);
+        configuration.addAnnotatedClass(CleaningVisitChecklist.class);
+        configuration.addAnnotatedClass(CleaningVisitTask.class);
         configuration.addAnnotatedClass(CleaningAssignmentTask.class);
         configuration.addAnnotatedClass(CleaningInvoiceRecord.class);
         configuration.addAnnotatedClass(SubscriptionDeal.class);

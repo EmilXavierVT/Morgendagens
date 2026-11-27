@@ -1,0 +1,86 @@
+[
+  {
+    "key": "alice",
+    "customerName": "Alice",
+    "title": "Alice cleaning list",
+    "notes": "",
+    "sections": [
+      {
+        "title": "Entrance",
+        "tasks": [
+          "Dust shelves",
+          "Vacuum"
+        ]
+      },
+      {
+        "title": "Bathroom",
+        "tasks": [
+          "Use a soft sponge"
+        ]
+      }
+    ]
+  },
+  {
+    "key": "ben",
+    "customerName": "Ben",
+    "title": "Ben cleaning list",
+    "notes": "",
+    "sections": [
+      {
+        "title": "Entrance",
+        "tasks": [
+          "Dust shelves",
+          "Vacuum"
+        ]
+      },
+      {
+        "title": "Bathroom",
+        "tasks": [
+          "Use a soft sponge"
+        ]
+      }
+    ]
+  },
+  {
+    "key": "clara",
+    "customerName": "Clara",
+    "title": "Clara cleaning list",
+    "notes": "Use a soft cloth.",
+    "sections": [
+      {
+        "title": "Entrance",
+        "tasks": [
+          "Dust shelves",
+          "Vacuum"
+        ]
+      },
+      {
+        "title": "Bathroom",
+        "tasks": [
+          "Use a soft sponge"
+        ]
+      }
+    ]
+  },
+  {
+    "key": "david",
+    "customerName": "David",
+    "title": "David cleaning list",
+    "notes": "",
+    "sections": [
+      {
+        "title": "Entrance",
+        "tasks": [
+          "Dust shelves",
+          "Vacuum"
+        ]
+      },
+      {
+        "title": "Bathroom",
+        "tasks": [
+          "Use a soft sponge"
+        ]
+      }
+    ]
+  }
+]
